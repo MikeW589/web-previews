@@ -17,6 +17,10 @@
     .projects { margin-top:2.5rem; border:1px solid var(--line); border-radius:.75rem; overflow:hidden; }
     .projects h2 { margin:0; padding:1rem 1.25rem; background:var(--panel); font-size:1.1rem; }
     .empty { margin:0; padding:1.25rem; color:var(--muted); }
+    .preview-list { list-style:none; margin:0; padding:0; }
+    .preview-list li { padding:1.25rem; }
+    .preview-list a { color:var(--accent); font-size:1.15rem; font-weight:700; }
+    .preview-list p { margin:.35rem 0 0; color:var(--muted); }
     footer { margin-top:3rem; padding-top:1.25rem; border-top:1px solid var(--line); color:var(--muted); font-size:.9rem; }
   </style>
 </head>
@@ -28,7 +32,12 @@
     <div class="notice"><strong>Public test environment.</strong> Content shown here is unfinished, may use demonstration data, and must not be treated as an approved or current production service.</div>
     <section class="projects" aria-labelledby="projects-heading">
       <h2 id="projects-heading">Available previews</h2>
-      <p class="empty">No project previews have been published yet.</p>
+      <ul class="preview-list">
+        <li>
+          <a href="ulc/v02-council-preview/">United Lutheran Church — Version 2 council preview</a>
+          <p>Sanitized static design demonstration published August 10, 2026. Not production; documents, transactions, calendar integration, and contact actions are intentionally limited.</p>
+        </li>
+      </ul>
     </section>
     <footer>Only deliberately exported public-safe payloads belong in this repository. Private evidence, credentials, local paths, and project-management records are prohibited.</footer>
   </main>
