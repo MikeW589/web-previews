@@ -49,10 +49,10 @@ window.ULC_CONTENT = Object.freeze({
         name: "Let's Stretch Together",
         eyebrow: "Budget balancing campaign · review preview",
         summary: "Help United Lutheran balance the shared ministry budget and sustain worship, outreach, staff, and ministry across our congregation.",
-        goal: 20000,
-        received: 10000,
-        matchNote: "Demonstration language from the supplied flyer: donations are matched up to $10,000.",
-        updateLabel: "Sample figure from the supplied flyer — pending financial verification",
+        goal: 10000,
+        received: 5908,
+        matchNote: "The campaign seeks $10,000 in gifts, which the supplied flyer states will be matched up to $10,000.",
+        updateLabel: "Updated August 13, 2026",
         callToAction: "Giving link disabled in preview"
     }
 });
