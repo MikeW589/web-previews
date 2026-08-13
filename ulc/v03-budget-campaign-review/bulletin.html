@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <title>Current Bulletin | United Lutheran Church of Long Island</title>
+    <meta name="description" content="A mobile-friendly current worship bulletin with large-text controls for United Lutheran Church of Long Island.">
+    <link rel="stylesheet" href="css/style.css?v=20260809-3">
+    <script src="js/content-sources.js" defer></script>
+    <script src="js/main-v2.js?v=20260809-1" defer></script>
+    <script src="js/bulletin-reader.js?v=20260809-1" defer></script>
+</head>
+<body>
+    <a class="skip-link" href="#bulletin-reader-content">Skip to bulletin</a>
+    <div class="liturgical-bar"><div class="container worship-bar-content"><span class="liturgical-badge" data-content-text="worship.seasonLabel">Summer worship</span><strong><span data-content-text="worship.time">10:00 AM</span> · <span data-content-text="worship.campus">Gloria Dei Campus</span></strong><span data-content-text="worship.addressShort">22 East 18th Street, Huntington Station</span></div></div>
+    <header class="site-header"><div class="nav-container"><a href="index.html" class="brand" aria-label="United Lutheran Church of Long Island home"><img data-content-src="images.logo" alt="United Lutheran Church of Long Island logo" class="brand-logo"><div class="brand-text"><h1>United Lutheran</h1><p>Church of Long Island</p></div></a><nav aria-label="Primary navigation"><ul class="nav-menu"><li><a href="index.html" class="nav-link">Home</a></li><li><a href="campuses.html" class="nav-link">Campuses</a></li><li><a href="bulletin.html" class="nav-link active" aria-current="page">Bulletin</a></li><li><a href="events.html" class="nav-link">Events</a></li><li><a href="ministries.html" class="nav-link">Ministries</a></li><li><a href="preschool.html" class="nav-link">Preschool</a></li><li><a href="history.html" class="nav-link">Heritage</a></li><li><a href="give.html" class="btn btn-primary btn-sm">Give</a></li><li><a href="contact.html" class="nav-link">Contact</a></li></ul></nav><button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button></div></header>
+
+    <main class="bulletin-page">
+        <section class="page-intro"><div class="container narrow-copy"><p class="eyebrow">Worship reader</p><h2>Current bulletin</h2><p>Designed for comfortable reading during worship. Use the section links and text-size controls; the original PDF remains available.</p></div></section>
+
+        <div class="reader-toolbar-wrap">
+            <div class="container reader-toolbar" aria-label="Bulletin reading controls">
+                <div class="reader-size-controls" role="group" aria-label="Text size"><button id="reader-smaller" type="button" aria-label="Make bulletin text smaller">A−</button><button id="reader-reset" type="button">Reset</button><button id="reader-larger" type="button" aria-label="Make bulletin text larger">A+</button><span id="reader-size-status" aria-live="polite">100% text</span></div>
+                <nav id="bulletin-section-nav" class="bulletin-section-nav" aria-label="Bulletin sections"></nav>
+            </div>
+        </div>
+
+        <section class="section reader-section">
+            <div class="container reader-layout">
+                <article class="reader-card" aria-labelledby="bulletin-status">
+                    <p id="bulletin-status" class="reader-status" role="status" aria-live="polite">Preparing the current bulletin…</p>
+                    <div id="bulletin-reader-content" class="bulletin-reader-content"><noscript><p>JavaScript is required for the mobile reader. Please use the PDF link below.</p></noscript></div>
+                </article>
+                <aside id="document-options" class="reader-actions" aria-label="Bulletin documents">
+                    <h2>Document options</h2>
+                    <p class="preview-unavailable">The real bulletin PDF, announcements, and archive folders are intentionally omitted from this sanitized public preview.</p>
+                    <div class="source-note"><h3>Workflow demonstration</h3><p>The production design can combine the approved Word files selected by church staff and present them in this reader.</p><p>The text shown here is an original, abbreviated sample created only to demonstrate typography, section navigation, and large-text controls.</p></div>
+                </aside>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer"><div class="footer-bottom"><p>Version 2 council preview · Demonstration bulletin only</p></div></footer>
+</body>
+</html>
