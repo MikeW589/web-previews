@@ -53,8 +53,10 @@
     async function checkDocument(link) {
         if (location.protocol === 'file:' || link.origin !== location.origin) return;
         try {
-            const response = await fetch(link.href, { method: 'HEAD', cache: 'no-store', credentials: 'omit' });
-            if ([403, 404, 410].includes(response.status) || response.headers.get('content-type')?.startsWith('text/html')) {
+            const response = await fetch(link.href, { cache: 'no-store', credentials: 'omit' });
+            const sample = response.ok ? await response.blob() : null;
+            const invalid = sample && await sample.slice(0, 5).text() !== '%PDF-';
+            if ([403, 404, 410].includes(response.status) || invalid) {
                 const title = link.querySelector('small') || link;
                 title.textContent = (title === link ? title.textContent + ' unavailable. ' : '') + 'Ask the office';
                 link.href = 'contact.html';
