@@ -6,11 +6,12 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0c1927">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://www.googleapis.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Live captions test</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <script defer src="captions.js"></script>
+<script defer src="convert.js"></script>
 <script defer src="bulletin.js"></script>
 </head>
 <body>
@@ -36,13 +37,14 @@
 </main>
 <section id="book" aria-label="Bulletin" hidden>
 <div id="load">
-<h2>Open a bulletin</h2>
-<p>Choose the bulletin file saved on this phone. It opens only here. This page never uploads or keeps it, so you’ll need to choose it again if you reload.</p>
-<button id="pick" class="primary">Choose file</button>
-<input type="file" id="file" hidden>
-<p id="fileMsg" role="status"></p>
+<h2>Bulletin</h2>
+<p id="fileMsg" role="status">Choose one or more bulletin PDFs. To use Google Drive, open the menu in the file chooser and tap Drive.</p>
+<button id="retry" class="primary" hidden>Try again</button>
+<button id="pick" class="primary">Choose bulletins</button>
+<input type="file" id="file" accept="application/pdf" multiple hidden>
 </div>
 <div id="reader" hidden>
+<p id="partial" hidden>At least one PDF couldn’t be read.</p>
 <div class="picks"><select id="service" aria-label="Service"></select><select id="part" aria-label="Part of the service"></select></div>
 <article id="page" tabindex="-1"></article>
 <div class="turn"><button id="prev">Back</button><button id="next" class="primary">Next</button></div>
