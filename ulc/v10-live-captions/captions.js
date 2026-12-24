@@ -1,0 +1,190 @@
+'use strict';
+(() => {
+  const $ = id => document.getElementById(id);
+  const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const MAX_LINES = 300, STALL_MS = 30000;
+  const plain = s => s.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim();
+  let session = null, wanted = false, lock = null, timer = 0, dog = 0;
+  let fails = 0, follow = true, listened = 0, since = 0, reconnects = 0, words = 0;
+  let scale = 1.75, dry = 0;
+
+  const say = t => { if ($('status').textContent !== t) $('status').textContent = t; };
+  function toEnd() { $('scroll').scrollTop = $('scroll').scrollHeight; }
+  function moved() { if (follow) toEnd(); }
+
+  // Text exists only in this page. It is never stored or sent by this script.
+  function line(text) {
+    const p = document.createElement('p');
+    p.textContent = text;
+    $('log').append(p);
+    while ($('log').children.length > MAX_LINES) $('log').firstChild.remove();
+    words += text.split(/\s+/).length;
+    return p;
+  }
+  function commit(s, text) {
+    text = text.trim();
+    const key = plain(text);
+    if (!key) return;
+    // Some Android versions finalize the same growing phrase again and again.
+    if (s.lastKey && (key === s.lastKey || key.startsWith(s.lastKey + ' '))) {
+      words += text.split(/\s+/).length - s.lastLine.textContent.split(/\s+/).length;
+      s.lastLine.textContent = text;
+    } else s.lastLine = line(text);
+    s.lastKey = key;
+  }
+  function flush(s) {
+    if (s.interim) commit(s, s.interim);
+    s.interim = '';
+    $('now').textContent = '';
+  }
+
+  async function awake() {
+    if (!wanted || lock || !navigator.wakeLock) return;
+    try {
+      const l = await navigator.wakeLock.request('screen');
+      if (!wanted) { l.release(); return; }
+      lock = l;
+      l.addEventListener('release', () => { if (lock === l) lock = null; });
+    } catch { /* the phone may refuse on low battery */ }
+  }
+  function watch(s) {
+    clearTimeout(dog);
+    dog = setTimeout(() => { if (s === session) { if (!s.heard) dry++; drop(s); again(300); } }, STALL_MS);
+  }
+  function drop(s) {
+    if (s !== session) return;
+    session = null;
+    clearTimeout(dog);
+    flush(s);
+    moved();
+    try { s.rec.abort(); } catch { /* already ended */ }
+  }
+  function again(wait) {
+    if (!wanted) return;
+    reconnects++;
+    clearTimeout(timer);
+    timer = setTimeout(open, wait);
+  }
+
+  function open() {
+    if (!wanted || session) return;
+    const rec = new Speech();
+    const s = session = { rec, interim: '', done: 0, lastKey: '', lastLine: null, error: '' };
+    rec.lang = 'en-US';
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    rec.onstart = () => { if (s === session) { say(dry ? 'Listening, but no words yet. Move closer, or use Live Transcribe.' : 'Listening · Pause for prayers'); watch(s); } };
+    rec.onspeechstart = () => { if (s === session) watch(s); };
+    rec.onresult = e => {
+      if (s !== session) return;
+      fails = 0;
+      if (!s.heard) { s.heard = true; dry = 0; say('Listening · Pause for prayers'); }
+      watch(s);
+      s.interim = '';
+      for (let i = s.done; i < e.results.length; i++) {
+        const r = e.results[i];
+        if (r.isFinal && i === s.done) { commit(s, r[0].transcript); s.done++; }
+        else s.interim += r[0].transcript;
+      }
+      $('now').textContent = s.interim.trim();
+      moved();
+    };
+    rec.onerror = e => {
+      if (s !== session) return;
+      s.error = e.error;
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') stop('Microphone blocked. Allow it in the browser’s site settings, or use Live Transcribe.');
+      else if (e.error === 'audio-capture') stop('No microphone available. Close other apps that use it, then try again.');
+      else if (e.error === 'language-not-supported') stop('English captions aren’t available here. Use Live Transcribe.');
+    };
+    rec.onend = () => {
+      if (s !== session) return;
+      session = null;
+      clearTimeout(dog);
+      flush(s);
+      moved();
+      if (!s.heard) dry++;
+      if (s.error && s.error !== 'no-speech') {
+        fails++;
+        say(s.error === 'network' ? 'No connection to the speech service. Retrying…' : 'Captions interrupted. Retrying…');
+      }
+      again(fails ? Math.min(15000, 1000 * 2 ** fails) : 150);
+    };
+    watch(s);
+    try { rec.start(); } catch { drop(s); stop('Captions could not start. Use Live Transcribe.'); }
+  }
+
+  function start() {
+    if (wanted) return;
+    if (!window.isSecureContext || !Speech) {
+      say('This browser has no captions. Try Chrome or Live Transcribe.');
+      return;
+    }
+    wanted = true; fails = 0; dry = 0; follow = true; since = Date.now();
+    $('intro').hidden = true;
+    $('clear').hidden = false;
+    $('go').textContent = 'Pause';
+    $('go').classList.add('on');
+    say('Starting… allow the microphone if asked');
+    awake();
+    open();
+    toEnd();
+  }
+  function stop(message) {
+    if (!wanted) return;
+    wanted = false;
+    listened += Date.now() - since;
+    clearTimeout(timer);
+    if (session) drop(session);
+    if (lock) { lock.release().catch(() => {}); lock = null; }
+    $('go').textContent = 'Resume captions';
+    $('go').classList.remove('on');
+    say(message || 'Paused · Microphone off');
+  }
+
+  $('go').onclick = () => wanted ? stop() : start();
+  $('clear').onclick = () => {
+    $('log').replaceChildren();
+    $('now').textContent = '';
+    if (session) { session.interim = ''; session.lastKey = ''; session.lastLine = null; }
+    follow = true; $('latest').hidden = true;
+  };
+  $('scroll').addEventListener('scroll', () => {
+    const el = $('scroll');
+    follow = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+    $('latest').hidden = follow || !$('log').children.length;
+  }, { passive: true });
+  $('latest').onclick = () => { follow = true; toEnd(); };
+  addEventListener('resize', moved);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop('Paused because you left the page · Microphone off');
+  });
+  addEventListener('pagehide', () => stop());
+
+  function size(d) {
+    scale = Math.min(4, Math.max(1.25, scale + d));
+    document.documentElement.style.setProperty('--scale', scale);
+    $('less').disabled = scale <= 1.25;
+    $('more').disabled = scale >= 4;
+    moved();
+  }
+  $('less').onclick = () => size(-.25);
+  $('more').onclick = () => size(.25);
+  $('theme').onclick = () => {
+    const dark = document.documentElement.classList.toggle('dark');
+    $('theme').setAttribute('aria-pressed', dark);
+  };
+
+  const summary = () => {
+    const ms = listened + (wanted ? Date.now() - since : 0);
+    return `Listened ${Math.round(ms / 6000) / 10} min · about ${words} words · ${reconnects} reconnects`;
+  };
+  $('notes').onclick = () => { $('stats').textContent = summary(); $('copied').textContent = ''; $('sheet').showModal(); };
+  $('close').onclick = () => $('sheet').close();
+  $('copy').onclick = async () => {
+    const text = ['Live captions test', 'Seat: ' + $('seat').value, 'Delay: ' + $('delay').value,
+      'Speaking: ' + $('speech').value, 'Readings: ' + $('reading').value, 'Notes: ' + ($('extra').value.trim() || 'none'), summary()].join('\n');
+    try { await navigator.clipboard.writeText(text); $('copied').textContent = 'Copied. Paste it into a message to yourself.'; }
+    catch { $('copied').textContent = 'Could not copy. Take a screenshot instead.'; }
+  };
+})();

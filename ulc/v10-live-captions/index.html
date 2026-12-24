@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0c1927">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Live captions test</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script defer src="captions.js"></script>
+</head>
+<body>
+<header>
+<h1>Live captions</h1>
+<div class="tools">
+<button id="less" aria-label="Smaller text">A−</button>
+<button id="more" aria-label="Larger text">A+</button>
+<button id="theme" aria-pressed="true">Dark</button>
+</div>
+</header>
+<main id="scroll" tabindex="0" aria-label="Captions">
+<noscript>Captions need JavaScript. Try your phone’s own Live Transcribe app.</noscript>
+<section id="intro">
+<h2>Before you start</h2>
+<p><b>Turn the media volume all the way down.</b> Some phones beep each time listening starts.</p>
+<p><b>Your browser may send microphone sound to its speech service</b> (Google, in Chrome) to turn it into text. This page saves no sound or captions.</p>
+<p><b>Pause for prayers and private conversations.</b> Captions can be wrong.</p>
+</section>
+<div id="log"></div>
+<p id="now" aria-hidden="true"></p>
+</main>
+<button id="latest" hidden>Jump to latest</button>
+<footer>
+<p id="status" role="status">Microphone off</p>
+<div class="actions">
+<button id="go" class="primary">Start captions</button>
+<button id="clear" hidden>Clear</button>
+<button id="notes">Notes</button>
+</div>
+</footer>
+<dialog id="sheet" aria-labelledby="sheetTitle">
+<h2 id="sheetTitle">Test notes</h2>
+<p>Leave out names and what people said. Notes disappear when you close the page, so copy them first.</p>
+<label>Where I sat <select id="seat"><option>Front</option><option>Middle</option><option>Back</option></select></label>
+<label>Captions ran behind by <select id="delay"><option>Not sure</option><option>Under 2 seconds</option><option>2 to 5 seconds</option><option>Over 5 seconds</option></select></label>
+<label>Speaking was <select id="speech"><option>Not tested</option><option>Easy to follow</option><option>Followable with effort</option><option>Not usable</option></select></label>
+<label>Readings were <select id="reading"><option>Not tested</option><option>Easy to follow</option><option>Followable with effort</option><option>Not usable</option></select></label>
+<label>Anything else <textarea id="extra" rows="3"></textarea></label>
+<p id="stats"></p>
+<div class="actions"><button id="copy" class="primary">Copy notes</button><button id="close">Close</button></div>
+<p id="copied" role="status"></p>
+</dialog>
+</body>
+</html>
