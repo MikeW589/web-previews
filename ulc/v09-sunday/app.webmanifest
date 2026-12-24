@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Sunday · Worship demo",
+  "short_name": "Sunday",
+  "description": "A practice bulletin and hearing help. No live service or schedule.",
+  "lang": "en-US",
+  "scope": "./",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f2e9",
+  "theme_color": "#192d46",
+  "icons": [
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png"},
+    {"src":"maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}
