@@ -11,10 +11,12 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <script defer src="captions.js"></script>
+<script defer src="bulletin.js"></script>
 </head>
 <body>
 <header>
-<h1>Live captions</h1>
+<h1 class="sr">Live captions</h1>
+<nav aria-label="View"><button id="tabCap" aria-pressed="true">Captions</button><button id="tabBook" aria-pressed="false">Bulletin</button></nav>
 <div class="tools">
 <button id="less" aria-label="Smaller text">A−</button>
 <button id="more" aria-label="Larger text">A+</button>
@@ -32,6 +34,21 @@
 <div id="log"></div>
 <p id="now" aria-hidden="true"></p>
 </main>
+<section id="book" aria-label="Bulletin" hidden>
+<div id="load">
+<h2>Open a bulletin</h2>
+<p>Choose the bulletin file saved on this phone. It opens only here. This page never uploads or keeps it, so you’ll need to choose it again if you reload.</p>
+<button id="pick" class="primary">Choose file</button>
+<input type="file" id="file" hidden>
+<p id="fileMsg" role="status"></p>
+</div>
+<div id="reader" hidden>
+<div class="picks"><select id="service" aria-label="Service"></select><select id="part" aria-label="Part of the service"></select></div>
+<article id="page" tabindex="-1"></article>
+<div class="turn"><button id="prev">Back</button><button id="next" class="primary">Next</button></div>
+</div>
+</section>
+<p id="strip" hidden></p>
 <button id="latest" hidden>Jump to latest</button>
 <footer>
 <p id="status" role="status">Microphone off</p>

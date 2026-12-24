@@ -10,7 +10,20 @@
 
   const say = t => { if ($('status').textContent !== t) $('status').textContent = t; };
   function toEnd() { $('scroll').scrollTop = $('scroll').scrollHeight; }
-  function moved() { if (follow) toEnd(); }
+  let book = false;
+  // While the bulletin is open, the newest words show in a strip below it.
+  function strip() {
+    const now = $('now').textContent;
+    const last = $('log').lastElementChild?.textContent || '';
+    $('strip').textContent = (now || last).slice(-90);
+    $('strip').hidden = !book || !wanted || !$('strip').textContent;
+  }
+  function moved() { strip(); if (follow && !book) toEnd(); }
+  document.addEventListener('view', e => {
+    book = e.detail;
+    if (book) $('latest').hidden = true;
+    moved();
+  });
 
   // Text exists only in this page. It is never stored or sent by this script.
   function line(text) {
@@ -139,6 +152,7 @@
     if (lock) { lock.release().catch(() => {}); lock = null; }
     $('go').textContent = 'Resume captions';
     $('go').classList.remove('on');
+    strip();
     say(message || 'Paused · Microphone off');
   }
 
@@ -147,10 +161,11 @@
     $('log').replaceChildren();
     $('now').textContent = '';
     if (session) { session.interim = ''; session.lastKey = ''; session.lastLine = null; }
-    follow = true; $('latest').hidden = true;
+    follow = true; $('latest').hidden = true; strip();
   };
   $('scroll').addEventListener('scroll', () => {
     const el = $('scroll');
+    if (book) return;
     follow = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
     $('latest').hidden = follow || !$('log').children.length;
   }, { passive: true });
