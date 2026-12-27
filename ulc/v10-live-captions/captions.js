@@ -8,6 +8,10 @@
   let fails = 0, follow = true, listened = 0, since = 0, reconnects = 0, words = 0;
   let scale = 1.75, dry = 0;
 
+  // Counts only, never sound or words. Included when notes are copied.
+  const seen = { starts: 0, audio: 0, sound: 0, speech: 0, results: 0 }, errors = {};
+  let micResult = 'not run', checking = null;
+
   const say = t => { if ($('status').textContent !== t) $('status').textContent = t; };
   function toEnd() { $('scroll').scrollTop = $('scroll').scrollHeight; }
   let book = false;
@@ -87,10 +91,13 @@
     rec.continuous = true;
     rec.interimResults = true;
     rec.maxAlternatives = 1;
-    rec.onstart = () => { if (s === session) { say(dry ? 'Listening, but no words yet. Move closer, or use Live Transcribe.' : 'Listening · Pause for prayers'); watch(s); } };
-    rec.onspeechstart = () => { if (s === session) watch(s); };
+    rec.onstart = () => { if (s === session) { seen.starts++; say(!dry ? 'Listening · Pause for prayers' : seen.sound || seen.speech ? 'Hearing sound, but no words yet. Move closer, or use Live Transcribe.' : 'Listening, but no words yet. Try Mic check, or use Live Transcribe.'); watch(s); } };
+    rec.onaudiostart = () => { seen.audio++; };
+    rec.onsoundstart = () => { seen.sound++; };
+    rec.onspeechstart = () => { seen.speech++; if (s === session) watch(s); };
     rec.onresult = e => {
       if (s !== session) return;
+      seen.results++;
       fails = 0;
       if (!s.heard) { s.heard = true; dry = 0; say('Listening · Pause for prayers'); }
       watch(s);
@@ -106,6 +113,7 @@
     rec.onerror = e => {
       if (s !== session) return;
       s.error = e.error;
+      errors[e.error] = (errors[e.error] || 0) + 1;
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') stop('Microphone blocked. Allow it in the browser’s site settings, or use Live Transcribe.');
       else if (e.error === 'audio-capture') stop('No microphone available. Close other apps that use it, then try again.');
       else if (e.error === 'language-not-supported') stop('English captions aren’t available here. Use Live Transcribe.');
@@ -129,6 +137,7 @@
 
   function start() {
     if (wanted) return;
+    checking?.();
     if (!window.isSecureContext || !Speech) {
       say('This browser has no captions. Try Chrome or Live Transcribe.');
       return;
@@ -156,6 +165,53 @@
     say(message || 'Paused · Microphone off');
   }
 
+  // Measures loudness for 10 seconds with captions off, since phones may not share the microphone.
+  async function micCheck() {
+    if (checking) { checking(); return; }
+    stop();
+    let over = false, stream = null, audio = null, tick = 0, top = 0;
+    const end = message => {
+      if (over) return;
+      over = true; checking = null;
+      clearInterval(tick);
+      stream?.getTracks().forEach(t => t.stop());
+      audio?.close().catch(() => {});
+      $('level').hidden = true;
+      $('mic').textContent = 'Mic check';
+      say(message || 'Mic check stopped · Microphone off');
+    };
+    checking = end;
+    $('mic').textContent = 'Stop check';
+    say('Allow the microphone if asked');
+    try {
+      const got = await navigator.mediaDevices.getUserMedia({ audio: { autoGainControl: false, noiseSuppression: false, echoCancellation: false } });
+      if (over) { got.getTracks().forEach(t => t.stop()); return; }
+      stream = got;
+      audio = new AudioContext();
+      await audio.resume();
+      if (over) return;
+      const node = audio.createAnalyser();
+      node.fftSize = 8192;                              // longer than the 100 ms tick, so no sound is skipped
+      const data = new Float32Array(node.fftSize), from = Date.now();
+      audio.createMediaStreamSource(stream).connect(node);
+      $('level').hidden = false;
+      say('Mic check: the bar should move when someone speaks');
+      tick = setInterval(() => {
+        node.getFloatTimeDomainData(data);
+        const db = 20 * Math.log10(Math.sqrt(data.reduce((a, v) => a + v * v, 0) / data.length) || 1e-6);
+        const now = Math.max(0, Math.min(100, Math.round((db + 80) * 1.25)));   // -80 dB is 0, full scale is 100
+        $('level').value = now;
+        top = Math.max(top, now);
+        if (Date.now() - from < 10000) return;
+        micResult = 'loudest ' + top + ' of 100';
+        end(top ? 'Mic check done: loudest ' + top + ' of 100 · Microphone off' : 'The browser is getting no sound from the microphone.');
+      }, 100);
+    } catch (e) {
+      micResult = 'failed: ' + e.name;
+      end(e.name === 'NotAllowedError' ? 'Microphone blocked. Allow it in the browser’s site settings.' : 'The microphone couldn’t be opened. Close other apps that use it.');
+    }
+  }
+  $('mic').onclick = micCheck;
   $('go').onclick = () => wanted ? stop() : start();
   $('clear').onclick = () => {
     $('log').replaceChildren();
@@ -172,9 +228,10 @@
   $('latest').onclick = () => { follow = true; toEnd(); };
   addEventListener('resize', moved);
   document.addEventListener('visibilitychange', () => {
+    if (document.hidden) checking?.();
     if (document.hidden) stop('Paused because you left the page · Microphone off');
   });
-  addEventListener('pagehide', () => stop());
+  addEventListener('pagehide', () => { checking?.(); stop(); });
 
   function size(d) {
     scale = Math.min(4, Math.max(1.25, scale + d));
@@ -192,7 +249,8 @@
 
   const summary = () => {
     const ms = listened + (wanted ? Date.now() - since : 0);
-    return `Listened ${Math.round(ms / 6000) / 10} min · about ${words} words · ${reconnects} reconnects`;
+    return `Listened ${Math.round(ms / 6000) / 10} min · about ${words} words · ${reconnects} reconnects\nMic check: ${micResult}\nSpeech service: `
+      + Object.entries({ ...seen, ...errors }).map(([k, v]) => k + ' ' + v).join(', ');
   };
   $('notes').onclick = () => { $('stats').textContent = summary(); $('copied').textContent = ''; $('sheet').showModal(); };
   $('close').onclick = () => $('sheet').close();
